@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import * as WebBrowser from 'expo-web-browser'
 import { Button, Field } from '../components/ui'
+import { GoogleButton } from '../ui/GoogleButton'
 import { useAuth } from '../state/AuthProvider'
 import { WEB_URL, api } from '../lib/api'
 import { GOOGLE_WEB_CLIENT_ID } from '../lib/googleAuth'
@@ -99,7 +100,7 @@ export default function SignIn() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView contentContainerStyle={[styles.body, { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
-        <Text style={styles.brand}>Personal Fin</Text>
+        <Image source={require('../../assets/splash-icon.png')} style={styles.logo} accessibilityLabel="Personal Fin" />
         <Text style={styles.heading}>{TITLES[mode]}</Text>
         <Text style={styles.sub}>{mode === 'reset' || mode === 'confirm' ? `Code sent to ${email.trim()}` : SUBTITLES[mode]}</Text>
 
@@ -131,7 +132,7 @@ export default function SignIn() {
           <>
             <View style={styles.orRow}><View style={styles.orLine} /><Text style={styles.orText}>OR</Text><View style={styles.orLine} /></View>
             {GOOGLE_WEB_CLIENT_ID
-              ? <Button label="Continue with Google" icon="globe" variant="secondary" onPress={google} busy={googleBusy} />
+              ? <GoogleButton onPress={google} busy={googleBusy} />
               : <Text style={styles.googleOff}>Google sign-in isn't configured yet.</Text>}
           </>
         )}
@@ -151,7 +152,7 @@ const SUBMIT = { login: 'Sign in securely', signup: 'Create account', forgot: 'S
 
 const styles = StyleSheet.create({
   body: { paddingHorizontal: 20 },
-  brand: { color: colors.textMuted, fontSize: 13, fontWeight: '600', letterSpacing: 1.5, textTransform: 'uppercase' },
+  logo: { width: 52, height: 52 },
   heading: { color: colors.text, fontSize: 30, fontWeight: '700', marginTop: 16, letterSpacing: -0.5 },
   sub: { color: colors.textMuted, fontSize: 14, marginTop: 8, marginBottom: 28 },
   feedback: { borderRadius: 14, borderWidth: 1, padding: 12, marginBottom: 14 },
