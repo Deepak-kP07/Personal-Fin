@@ -12,6 +12,7 @@ import {
   LineChart, Repeat, ShieldCheck, Sparkle, Wifi,
 } from 'lucide-react'
 import { PasswordInput } from '@/components/shared/PasswordInput'
+import { GooglePlayBadge } from '@/components/shared/GooglePlayBadge'
 
 // SHA-256 hex digest of the nonce we hand to Google — Google puts this hash in the ID token's
 // `nonce` claim, and Supabase's signInWithIdToken is handed the original (unhashed) value to
@@ -527,6 +528,15 @@ export function AuthScreen({ onAuth, initialError, initialMode = 'landing', init
                     Already have an account? Sign in
                   </button>
                 </motion.div>
+                {!isNative && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.5 }}
+                    className="mt-5 flex flex-col items-center gap-2 sm:flex-row sm:gap-3 lg:justify-start"
+                  >
+                    <GooglePlayBadge />
+                    <span className="text-xs text-slate-500">Also on Android</span>
+                  </motion.div>
+                )}
               </div>
 
               <motion.div
@@ -545,6 +555,7 @@ export function AuthScreen({ onAuth, initialError, initialMode = 'landing', init
                 <ArrowLeft size={15} />Back
               </button>
               <div className="mb-8">
+                <img src="/logo.png" alt="Personal Fin" className="mb-5 h-12 w-12 rounded-2xl object-cover" />
                 <h2 className="text-3xl font-semibold tracking-tight text-white">{mode === 'login' ? 'Welcome back' : mode === 'forgot' ? 'Reset your password' : 'Start your money journey'}</h2>
                 <p className="mt-2 text-sm text-slate-400">{mode === 'login' ? 'Sign in to your private finance space.' : mode === 'forgot' ? "Enter your account's email and we'll send you a link to choose a new password." : 'Create your secure personal finance space.'}</p>
               </div>
@@ -589,7 +600,10 @@ export function AuthScreen({ onAuth, initialError, initialMode = 'landing', init
                 </button>
               ) : (
                 <>
-                  <div ref={googleButtonRef} aria-busy={googleBusy} className="flex min-h-[52px] w-full justify-center [&>div]:!w-full" />
+                  {/* colorScheme 'light': next-themes sets color-scheme: dark on <html>, and Chrome paints an
+                      opaque white backdrop behind a cross-origin iframe (Google's button) whose own
+                      color scheme doesn't match — that was the white box around the button. */}
+                  <div ref={googleButtonRef} aria-busy={googleBusy} style={{ colorScheme: 'light' }} className="flex min-h-[52px] w-full justify-center [&>div]:!w-full" />
                   {!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
                     <p className="mt-2 text-center text-xs text-rose-300">Google sign-in isn't configured yet.</p>
                   )}
@@ -599,6 +613,12 @@ export function AuthScreen({ onAuth, initialError, initialMode = 'landing', init
               <button onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setFeedback(null) }} className="mt-3 w-full rounded-xl border border-white/10 px-4 py-3.5 text-sm font-medium text-slate-300 transition hover:bg-white/5">
                 {mode === 'login' ? 'Create a new account' : mode === 'forgot' ? 'Back to sign in' : 'I already have an account'}
               </button>
+              {!isNative && (
+                <div className="mt-6 flex flex-col items-center gap-2">
+                  <span className="text-xs text-slate-500">Prefer the Android app?</span>
+                  <GooglePlayBadge />
+                </div>
+              )}
               <div className="mt-8 flex items-center justify-center gap-2 text-xs text-slate-500"><ShieldCheck size={14} className="text-emerald-300" />Your data is protected by Supabase Auth</div>
               <p className="mt-3 text-center text-[11px] text-slate-500">
                 {mode === 'signup' ? 'By creating an account you agree to our ' : ''}<a href="/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-slate-300">Privacy policy</a>
@@ -607,7 +627,7 @@ export function AuthScreen({ onAuth, initialError, initialMode = 'landing', init
           </div>
         )}
 
-        <InstallPrompt />
+        <InstallPrompt showAndroid={false} />
       </main>
     </MotionConfig>
   )

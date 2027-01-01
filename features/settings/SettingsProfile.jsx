@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { Camera, LogOut } from 'lucide-react'
 import { Avatar } from '@/components/shared/Avatar'
 import { uploadAvatar } from '@/lib/attachments'
+import { GooglePlayBadge } from '@/components/shared/GooglePlayBadge'
+import { isNativePlatform } from '@/lib/auth/nativeGoogleAuth'
 
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024
 
@@ -67,6 +69,18 @@ export function SettingsProfile({ data, user, onSaveProfile, onDeleteAccount, on
       <div className="mx-auto mt-6 max-w-lg">
         <button onClick={save} disabled={busy} className="w-full rounded-xl bg-gradient-to-r from-accent-300 to-accent-600 px-6 py-2.5 text-sm font-semibold text-[#07101c] disabled:opacity-60 sm:w-auto">{busy ? 'Saving…' : 'Save profile'}</button>
       </div>
+
+      {/* Web only — pointless inside the Android app itself. */}
+      {!isNativePlatform() && (
+        <div className="mx-auto mt-8 flex max-w-lg flex-col items-center gap-4 rounded-2xl border border-white/10 light:border-black/10 bg-white/[.03] light:bg-black/[.02] p-4 text-center sm:flex-row sm:text-left">
+          <img src="/logo.png" alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover" />
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-semibold text-white light:text-slate-900">Get the Android app</div>
+            <div className="mt-0.5 text-xs text-slate-500">Same account and data — with fingerprint lock and offline access.</div>
+          </div>
+          <GooglePlayBadge className="shrink-0" />
+        </div>
+      )}
 
       {onLogout && (
         <div className="mx-auto mt-8 max-w-lg">
